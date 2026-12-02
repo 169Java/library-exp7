@@ -22,8 +22,16 @@
         <div class="panel">
             <div class="panel-head">
                 <div class="search-bar">
-                    <input type="text" id="book-keyword" placeholder="按书名、作者或 ISBN 搜索">
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-book-search">搜索</button>
+                    <input type="text" id="book-title-query" placeholder="书名">
+                    <input type="text" id="book-author-query" placeholder="作者">
+                    <input type="text" id="book-isbn-query" placeholder="ISBN">
+                    <input type="text" id="book-category-query" placeholder="分类">
+                    <select id="book-status-query" class="mini-select">
+                        <option value="">全部状态</option>
+                        <option value="1">上架</option>
+                        <option value="0">下架</option>
+                    </select>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-book-search">检索</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="btn-book-reset">重置</button>
                 </div>
                 <button type="button" class="btn btn-primary" id="btn-book-add">+ 新增图书</button>
@@ -38,6 +46,7 @@
                         <th>分类</th>
                         <th>价格</th>
                         <th>可借 / 馆藏</th>
+                        <th>状态</th>
                         <th class="right">操作</th>
                     </tr>
                     </thead>
@@ -96,6 +105,7 @@
                 <div class="search-bar">
                     <input type="text" id="borrow-keyword" placeholder="按图书名、读者姓名或账号搜索">
                     <button type="button" class="btn btn-primary btn-sm" id="btn-borrow-search">搜索</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-borrow-overdue">只看逾期</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="btn-borrow-reset">重置</button>
                 </div>
                 <span class="tag blue" id="borrow-tip">共 0 条</span>

@@ -269,11 +269,13 @@ h1, h2, h3, p {
     display: flex;
     gap: 10px;
     flex: 1;
-    max-width: 520px;
+    flex-wrap: wrap;
+    max-width: 860px;
 }
 
 .search-bar input {
     flex: 1;
+    min-width: 120px;
     height: 42px;
     padding: 0 15px;
     border: 1px solid var(--border);
@@ -287,6 +289,17 @@ h1, h2, h3, p {
 .search-bar input:focus {
     border-color: #93c5fd;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.mini-select {
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #fff;
+    font-size: 13.5px;
+    color: var(--text);
+    outline: none;
 }
 
 /* ---------- 图书卡片 ---------- */

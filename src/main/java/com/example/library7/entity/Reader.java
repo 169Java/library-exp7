@@ -2,6 +2,7 @@ package com.example.library7.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.NotBlank;
@@ -29,6 +30,10 @@ public class Reader {
     private String email;
 
     private Integer status;
+
+    /** 逻辑删除标记：0 正常 1 已删除 */
+    @TableLogic(value = "0", delval = "1")
+    private Integer deleted;
 
     private LocalDateTime createTime;
 
@@ -86,6 +91,14 @@ public class Reader {
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public Integer getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Integer deleted) {
+        this.deleted = deleted;
     }
 
     public LocalDateTime getCreateTime() {

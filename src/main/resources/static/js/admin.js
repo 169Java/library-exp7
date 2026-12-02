@@ -1,7 +1,11 @@
 /* 管理后台：图书、读者、借阅记录管理 */
-const bookState = { page: 1, size: 10, keyword: '', pages: 1 };
+const bookState = {
+    page: 1, size: 10, pages: 1,
+    title: '', author: '', isbn: '', category: '', status: ''
+};
 const readerState = { page: 1, size: 10, keyword: '', pages: 1 };
 const readerCache = {};
+let borrowOnlyOverdue = false;
 
 /* ---------- 标签页 ---------- */
 document.querySelectorAll('.tab').forEach(function (tab) {
@@ -52,8 +56,16 @@ document.addEventListener('keydown', function (event) {
 /* ---------- 图书管理 ---------- */
 async function loadBooks() {
     try {
-        const page = await http.get('/books', {
-            params: { keyword: bookState.keyword, page: bookState.page, size: bookState.size }
+        const page = await http.get('/books/manage', {
+            params: {
+                title: bookState.title,
+                author: bookState.author,
+                isbn: bookState.isbn,
+                category: bookState.category,
+                status: bookState.status,
+                page: bookState.page,
+                size: bookState.size
+            }
         });
         bookState.pages = page.pages || 1;
         const body = document.getElementById('book-body');
@@ -74,8 +86,12 @@ async function loadBooks() {
                     '  <td class="nowrap">¥ ' + Number(book.price || 0).toFixed(2) + '</td>' +
                     '  <td class="nowrap"><span class="tag ' + (book.availableCopies > 0 ? 'green' : 'red') + '">' +
                     book.availableCopies + ' / ' + book.totalCopies + '</span></td>' +
+                    '  <td class="nowrap">' + bookStatusTag(book) + '</td>' +
                     '  <td class="right nowrap">' +
                     '    <button type="button" class="btn-link js-book-edit" data-id="' + book.id + '">编辑</button>' +
+                    (book.status === 1
+                        ? '    <button type="button" class="btn-link js-book-unshelf" data-id="' + book.id + '">下架</button>'
+                        : '    <button type="button" class="btn-link js-book-shelf" data-id="' + book.id + '">上架</button>') +
                     '    <button type="button" class="btn-link danger js-book-del" data-id="' + book.id + '">删除</button>' +
                     '  </td>' +
                     '</tr>';
@@ -117,6 +133,21 @@ document.getElementById('btn-book-add').addEventListener('click', function () {
 document.getElementById('book-body').addEventListener('click', async function (event) {
     const editBtn = event.target.closest('.js-book-edit');
     const delBtn = event.target.closest('.js-book-del');
+    const shelfBtn = event.target.closest('.js-book-shelf');
+    const unshelfBtn = event.target.closest('.js-book-unshelf');
+
+    if (shelfBtn || unshelfBtn) {
+        const btn = shelfBtn || unshelfBtn;
+        const action = shelfBtn ? 'shelf' : 'unshelf';
+        try {
+            await http.put('/books/' + btn.dataset.id + '/' + action);
+            toast(shelfBtn ? '图书已上架' : '图书已下架', 'success');
+            await loadBooks();
+        } catch (e) {
+            toast(e.message, 'error');
+        }
+        return;
+    }
 
     if (editBtn) {
         try {
@@ -179,21 +210,38 @@ document.getElementById('book-form').addEventListener('submit', async function (
     }
 });
 
-document.getElementById('btn-book-search').addEventListener('click', function () {
-    bookState.keyword = document.getElementById('book-keyword').value.trim();
+function collectBookQuery() {
+    bookState.title = document.getElementById('book-title-query').value.trim();
+    bookState.author = document.getElementById('book-author-query').value.trim();
+    bookState.isbn = document.getElementById('book-isbn-query').value.trim();
+    bookState.category = document.getElementById('book-category-query').value.trim();
+    bookState.status = document.getElementById('book-status-query').value;
     bookState.page = 1;
+}
+
+document.getElementById('btn-book-search').addEventListener('click', function () {
+    collectBookQuery();
     loadBooks();
 });
 
-document.getElementById('book-keyword').addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') {
-        document.getElementById('btn-book-search').click();
-    }
+document.querySelectorAll('#panel-books .search-bar input').forEach(function (input) {
+    input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            document.getElementById('btn-book-search').click();
+        }
+    });
 });
 
 document.getElementById('btn-book-reset').addEventListener('click', function () {
-    document.getElementById('book-keyword').value = '';
-    bookState.keyword = '';
+    ['book-title-query', 'book-author-query', 'book-isbn-query', 'book-category-query'].forEach(function (id) {
+        document.getElementById(id).value = '';
+    });
+    document.getElementById('book-status-query').value = '';
+    bookState.title = '';
+    bookState.author = '';
+    bookState.isbn = '';
+    bookState.category = '';
+    bookState.status = '';
     bookState.page = 1;
     loadBooks();
 });
@@ -395,8 +443,10 @@ document.getElementById('reader-next').addEventListener('click', function () {
 async function loadBorrows() {
     try {
         const keyword = document.getElementById('borrow-keyword').value.trim();
-        const records = await http.get('/borrows', { params: { keyword: keyword } });
-        document.getElementById('borrow-tip').textContent = '共 ' + records.length + ' 条';
+        const url = borrowOnlyOverdue ? '/borrows/overdue' : '/borrows';
+        const records = await http.get(url, { params: { keyword: keyword } });
+        document.getElementById('borrow-tip').textContent =
+            (borrowOnlyOverdue ? '逾期 ' : '共 ') + records.length + ' 条';
         const body = document.getElementById('borrow-body');
         const empty = document.getElementById('borrow-empty');
 
@@ -413,7 +463,8 @@ async function loadBorrows() {
                 '  <td><div class="strong">' + esc(r.bookTitle || '—') + '</div><div class="sub">图书编号 ' + r.bookId + '</div></td>' +
                 '  <td><div class="strong">' + esc(r.readerName || '—') + '</div><div class="sub">' + esc(r.readerUsername || '') + '</div></td>' +
                 '  <td class="nowrap">' + fmtDate(r.borrowDate) + '</td>' +
-                '  <td class="nowrap">' + fmtDate(r.dueDate) + '</td>' +
+                '  <td class="nowrap">' + fmtDate(r.dueDate) +
+                '    <div class="sub">已续借 ' + (r.renewCount || 0) + ' 次</div></td>' +
                 '  <td class="nowrap">' + fmtDate(r.returnDate) + '</td>' +
                 '  <td>' + borrowStatusTag(r) + '</td>' +
                 '  <td class="right nowrap">' + (r.status === 'BORROWED'
@@ -441,6 +492,14 @@ document.getElementById('borrow-body').addEventListener('click', async function 
     } catch (e) {
         toast(e.message, 'error');
     }
+});
+
+document.getElementById('btn-borrow-overdue').addEventListener('click', function () {
+    borrowOnlyOverdue = !borrowOnlyOverdue;
+    this.classList.toggle('btn-primary', borrowOnlyOverdue);
+    this.classList.toggle('btn-ghost', !borrowOnlyOverdue);
+    this.textContent = borrowOnlyOverdue ? '查看全部记录' : '只看逾期';
+    loadBorrows();
 });
 
 document.getElementById('btn-borrow-search').addEventListener('click', loadBorrows);

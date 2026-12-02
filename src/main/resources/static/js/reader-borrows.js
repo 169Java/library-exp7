@@ -25,16 +25,19 @@ function render(records) {
     empty.style.display = 'none';
     body.innerHTML = records.map(function (r) {
         const canReturn = r.status === 'BORROWED';
+        const canRenew = canReturn && !(r.overdueDays > 0) && (r.renewCount || 0) < 2;
         return '' +
             '<tr>' +
             '  <td class="mono">#' + r.id + '</td>' +
             '  <td><div class="strong">' + esc(r.bookTitle || '—') + '</div><div class="sub">图书编号 ' + r.bookId + '</div></td>' +
             '  <td class="nowrap">' + fmtDate(r.borrowDate) + '</td>' +
-            '  <td class="nowrap">' + fmtDate(r.dueDate) + '</td>' +
+            '  <td class="nowrap">' + fmtDate(r.dueDate) +
+            '    <div class="sub">已续借 ' + (r.renewCount || 0) + ' 次</div></td>' +
             '  <td class="nowrap">' + fmtDate(r.returnDate) + '</td>' +
             '  <td>' + borrowStatusTag(r) + '</td>' +
-            '  <td class="right">' + (canReturn
-            ? '<button type="button" class="btn btn-ghost btn-sm js-return" data-id="' + r.id + '">归还</button>'
+            '  <td class="right nowrap">' + (canReturn
+            ? (canRenew ? '<button type="button" class="btn-link js-renew" data-id="' + r.id + '">续借</button>' : '') +
+              '<button type="button" class="btn btn-ghost btn-sm js-return" data-id="' + r.id + '">归还</button>'
             : '<span class="mono">已完成</span>') + '</td>' +
             '</tr>';
     }).join('');
@@ -50,19 +53,36 @@ async function loadRecords() {
 }
 
 document.getElementById('record-body').addEventListener('click', async function (event) {
-    const btn = event.target.closest('.js-return');
-    if (!btn) {
+    const returnBtn = event.target.closest('.js-return');
+    const renewBtn = event.target.closest('.js-renew');
+
+    if (returnBtn) {
+        if (!window.confirm('确认归还这本图书吗？')) {
+            return;
+        }
+        try {
+            const record = await http.put('/borrows/' + returnBtn.dataset.id + '/return');
+            toast(record.overdueDays > 0
+                ? '归还成功，逾期 ' + record.overdueDays + ' 天，罚金 ¥' + Number(record.fine).toFixed(2)
+                : '归还成功', 'success');
+            await loadRecords();
+        } catch (e) {
+            toast(e.message, 'error');
+        }
         return;
     }
-    if (!window.confirm('确认归还这本图书吗？')) {
-        return;
-    }
-    try {
-        await http.put('/borrows/' + btn.dataset.id + '/return');
-        toast('归还成功', 'success');
-        await loadRecords();
-    } catch (e) {
-        toast(e.message, 'error');
+
+    if (renewBtn) {
+        if (!window.confirm('确认续借该图书 30 天吗？最多可续借 2 次。')) {
+            return;
+        }
+        try {
+            await http.put('/borrows/' + renewBtn.dataset.id + '/renew');
+            toast('续借成功，应还日期已延长 30 天', 'success');
+            await loadRecords();
+        } catch (e) {
+            toast(e.message, 'error');
+        }
     }
 });
 

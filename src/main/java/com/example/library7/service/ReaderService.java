@@ -1,7 +1,8 @@
 package com.example.library7.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.example.library7.common.BusinessException;
+import com.example.library7.common.BizException;
+import com.example.library7.common.LibraryConstants;
 import com.example.library7.common.PageResult;
 import com.example.library7.dto.ReaderSaveRequest;
 import com.example.library7.entity.Admin;
@@ -63,7 +64,7 @@ public class ReaderService {
     public Reader update(Long id, ReaderSaveRequest request) {
         Reader reader = readerMapper.selectById(id);
         if (reader == null) {
-            throw new BusinessException(404, "读者不存在");
+            throw new BizException(404, "读者不存在");
         }
         ensureUsernameUnique(request.getUsername(), id);
         reader.setUsername(request.getUsername().trim());
@@ -81,17 +82,15 @@ public class ReaderService {
     public void delete(Long id) {
         Reader reader = readerMapper.selectById(id);
         if (reader == null) {
-            throw new BusinessException(404, "读者不存在");
+            throw new BizException(404, "读者不存在");
         }
         Long active = borrowRecordMapper.selectCount(new LambdaQueryWrapper<BorrowRecord>()
                 .eq(BorrowRecord::getReaderId, id)
-                .eq(BorrowRecord::getStatus, "BORROWED"));
+                .eq(BorrowRecord::getStatus, LibraryConstants.BORROW_STATUS_BORROWED));
         if (active > 0) {
-            throw new BusinessException(409, "该读者仍有未归还的图书，无法删除");
+            throw new BizException(409, "该读者仍有未归还的图书，无法删除");
         }
-        // 无未归还记录时，连同历史借阅记录一并清理，避免外键约束阻止删除
-        borrowRecordMapper.delete(new LambdaQueryWrapper<BorrowRecord>()
-                .eq(BorrowRecord::getReaderId, id));
+        // 逻辑删除读者，保留历史借阅记录以便审计
         readerMapper.deleteById(id);
     }
 
@@ -105,7 +104,7 @@ public class ReaderService {
                 || adminMapper.selectCount(new LambdaQueryWrapper<Admin>()
                 .eq(Admin::getUsername, username.trim())) > 0;
         if (exists) {
-            throw new BusinessException(409, "账号已存在，请更换");
+            throw new BizException(409, "账号已存在，请更换");
         }
     }
 }

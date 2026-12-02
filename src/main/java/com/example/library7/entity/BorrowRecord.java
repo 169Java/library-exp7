@@ -4,9 +4,12 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.example.library7.common.LibraryConstants;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 @TableName("borrow_record")
 public class BorrowRecord {
@@ -26,6 +29,12 @@ public class BorrowRecord {
 
     /** BORROWED 借阅中 / RETURNED 已归还 */
     private String status;
+
+    /** 已续借次数 */
+    private Integer renewCount;
+
+    /** 最近一次续借时间 */
+    private LocalDateTime lastRenewTime;
 
     private LocalDateTime createTime;
 
@@ -92,6 +101,57 @@ public class BorrowRecord {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Integer getRenewCount() {
+        return renewCount == null ? 0 : renewCount;
+    }
+
+    public void setRenewCount(Integer renewCount) {
+        this.renewCount = renewCount;
+    }
+
+    public LocalDateTime getLastRenewTime() {
+        return lastRenewTime;
+    }
+
+    public void setLastRenewTime(LocalDateTime lastRenewTime) {
+        this.lastRenewTime = lastRenewTime;
+    }
+
+    /**
+     * 是否逾期：借阅中按当前日期判断，已归还按实际归还日期判断。
+     *
+     * @return true 表示存在逾期
+     */
+    public boolean isOverdue() {
+        return getOverdueDays() > 0;
+    }
+
+    /**
+     * 逾期天数，未逾期返回 0。
+     *
+     * @return 逾期天数
+     */
+    public long getOverdueDays() {
+        if (dueDate == null) {
+            return 0;
+        }
+        LocalDate endDate = LibraryConstants.BORROW_STATUS_RETURNED.equals(status)
+                ? returnDate : LocalDate.now();
+        if (endDate == null || !endDate.isAfter(dueDate)) {
+            return 0;
+        }
+        return ChronoUnit.DAYS.between(dueDate, endDate);
+    }
+
+    /**
+     * 逾期罚金，按每天固定金额计算，未逾期为 0。
+     *
+     * @return 罚金金额
+     */
+    public BigDecimal getFine() {
+        return LibraryConstants.OVERDUE_FINE_PER_DAY.multiply(BigDecimal.valueOf(getOverdueDays()));
     }
 
     public LocalDateTime getCreateTime() {

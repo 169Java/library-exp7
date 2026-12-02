@@ -1,4 +1,4 @@
-/* 登录页 */
+/* 登录页：保存 JWT 与用户信息，按角色跳转 */
 document.getElementById('login-form').addEventListener('submit', async function (event) {
     event.preventDefault();
     const button = document.getElementById('btn-login');
@@ -13,10 +13,17 @@ document.getElementById('login-form').addEventListener('submit', async function 
     button.disabled = true;
     button.textContent = '登录中...';
     try {
-        const user = await http.post('/auth/login', { username: username, password: password });
-        toast('欢迎回来，' + user.name, 'success');
+        const res = await http.post('/auth/login', { username: username, password: password });
+        localStorage.setItem('library_token', res.token);
+        localStorage.setItem('library_user', JSON.stringify({
+            id: res.id,
+            username: res.username,
+            name: res.name,
+            role: res.role
+        }));
+        toast('欢迎回来，' + res.name, 'success');
         setTimeout(function () {
-            window.location.href = user.role === 'ADMIN' ? '/admin' : '/';
+            window.location.href = res.role === 'ADMIN' ? '/admin' : '/';
         }, 500);
     } catch (e) {
         toast(e.message, 'error');

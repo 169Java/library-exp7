@@ -40,6 +40,11 @@ springdoc:
     tags-sorter: alpha
     operations-sorter: method
 
+jwt:
+  # 课程演示密钥，生产环境应通过环境变量注入并定期更换
+  secret: ${JWT_SECRET:library-exp7-jwt-secret-key-2026-very-long}
+  expire-minutes: 120
+
 logging:
   level:
     com.example.library7: info

@@ -2,6 +2,7 @@ package com.example.library7.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -37,6 +38,13 @@ public class Book {
 
     /** 可借数量由后端维护，前端传入值会被忽略 */
     private Integer availableCopies;
+
+    /** 状态：1 上架 0 下架，下架图书读者不可见、不可借 */
+    private Integer status;
+
+    /** 逻辑删除标记：0 正常 1 已删除，查询由 MyBatis-Plus 自动过滤 */
+    @TableLogic(value = "0", delval = "1")
+    private Integer deleted;
 
     private String description;
 
@@ -114,6 +122,22 @@ public class Book {
 
     public void setAvailableCopies(Integer availableCopies) {
         this.availableCopies = availableCopies;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public Integer getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Integer deleted) {
+        this.deleted = deleted;
     }
 
     public String getDescription() {
