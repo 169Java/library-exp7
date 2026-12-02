@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>图书管理系统 · 异常场景联调自测</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; padding: 48px 56px 56px;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: #f5f7fb; color: #1f2937;
+    }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 26px; }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: 1px; }
+    .sub { color: #6b7280; font-size: 14px; }
+    .badges { display: flex; gap: 10px; }
+    .badge { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+    .badge.blue { background: #e0ecff; color: #1d4ed8; }
+    .badge.green { background: #dcfce7; color: #15803d; }
+    .badge.red { background: #fee2e2; color: #b91c1c; }
+    .card { background: #fff; border-radius: 18px; padding: 8px 0 0; box-shadow: 0 10px 35px rgba(30, 64, 175, .08); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { text-align: left; padding: 15px 18px; background: #f8fafc; color: #64748b; font-weight: 600; white-space: nowrap; }
+    td { padding: 14px 18px; border-top: 1px solid #eef2f7; vertical-align: top; }
+    tr:hover td { background: #fafcff; }
+    .scene { font-weight: 600; color: #0f172a; }
+    .path { font-family: Consolas, monospace; color: #475569; font-size: 12.5px; }
+    .method { display: inline-block; min-width: 46px; text-align: center; padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-right: 7px; }
+    .get { background: #e0f2fe; color: #0369a1; }
+    .post { background: #dcfce7; color: #15803d; }
+    .put { background: #fef3c7; color: #b45309; }
+    .delete { background: #fee2e2; color: #b91c1c; }
+    .code { font-family: Consolas, monospace; font-weight: 700; }
+    .c400 { color: #b45309; }
+    .c401 { color: #7c3aed; }
+    .c403 { color: #be123c; }
+    .c404 { color: #475569; }
+    .c409 { color: #dc2626; }
+    .ok { color: #15803d; font-weight: 700; }
+    .msg { color: #334155; }
+    .foot { margin-top: 18px; color: #94a3b8; font-size: 12.5px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="head">
+    <div>
+        <h1>图书管理系统 · 异常场景联调自测</h1>
+        <div class="sub">Spring Boot 3.3.5 + MyBatis-Plus + JWT + MySQL 8 · 测试时间 2026-12-02 · 服务地址 http://localhost:8081</div>
+    </div>
+    <div class="badges">
+        <span class="badge blue">共 14 项</span>
+        <span class="badge green">全部符合预期</span>
+        <span class="badge red">异常均被统一处理</span>
+    </div>
+</div>
+
+<div class="card">
+<table>
+    <thead>
+    <tr>
+        <th style="width:52px">#</th>
+        <th style="width:230px">测试场景</th>
+        <th>请求</th>
+        <th style="width:90px">HTTP</th>
+        <th>实际响应</th>
+        <th style="width:72px">结果</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td>1</td><td class="scene">未登录访问管理端</td>
+        <td><span class="method get">GET</span><span class="path">/api/books/manage</span></td>
+        <td class="code c401">401</td><td class="msg">请先登录</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>2</td><td class="scene">读者越权访问管理端</td>
+        <td><span class="method get">GET</span><span class="path">/api/books/manage</span></td>
+        <td class="code c403">403</td><td class="msg">仅管理员可以执行该操作</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>3</td><td class="scene">新增图书书名为空</td>
+        <td><span class="method post">POST</span><span class="path">/api/books</span></td>
+        <td class="code c400">400</td><td class="msg">title：书名不能为空</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>4</td><td class="scene">馆藏总数为负数</td>
+        <td><span class="method post">POST</span><span class="path">/api/books</span></td>
+        <td class="code c400">400</td><td class="msg">totalCopies：馆藏总数不能为负数</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>5</td><td class="scene">页码 / 每页数量越界</td>
+        <td><span class="method get">GET</span><span class="path">/api/books?page=0&amp;size=200</span></td>
+        <td class="code c400">400</td><td class="msg">page：页码必须大于 0；size：每页数量不能超过 100</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>6</td><td class="scene">重复借阅同一本书</td>
+        <td><span class="method post">POST</span><span class="path">/api/borrows?bookId=13</span></td>
+        <td class="code c409">409</td><td class="msg">您已借阅该书且尚未归还</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>7</td><td class="scene">超过最大借阅数量</td>
+        <td><span class="method post">POST</span><span class="path">/api/borrows?bookId=9</span></td>
+        <td class="code c409">409</td><td class="msg">最多同时借阅 5 本图书</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>8</td><td class="scene">借阅已下架图书</td>
+        <td><span class="method post">POST</span><span class="path">/api/borrows?bookId=13</span></td>
+        <td class="code c409">409</td><td class="msg">该图书已下架，暂不可借阅</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>9</td><td class="scene">第 3 次续借（次数超限）</td>
+        <td><span class="method put">PUT</span><span class="path">/api/borrows/6/renew</span></td>
+        <td class="code c409">409</td><td class="msg">已达到最大续借次数（2 次）</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>10</td><td class="scene">逾期读者再次借阅</td>
+        <td><span class="method post">POST</span><span class="path">/api/borrows?bookId=6</span></td>
+        <td class="code c409">409</td><td class="msg">您存在逾期未还图书，请先归还后再借阅</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>11</td><td class="scene">逾期记录申请续借</td>
+        <td><span class="method put">PUT</span><span class="path">/api/borrows/4/renew</span></td>
+        <td class="code c409">409</td><td class="msg">图书已逾期，不能续借，请先归还</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>12</td><td class="scene">重复归还</td>
+        <td><span class="method put">PUT</span><span class="path">/api/borrows/6/return</span></td>
+        <td class="code c409">409</td><td class="msg">该记录已归还，无需重复操作</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>13</td><td class="scene">查询已逻辑删除的图书</td>
+        <td><span class="method get">GET</span><span class="path">/api/books/13</span></td>
+        <td class="code c404">404</td><td class="msg">图书不存在</td><td class="ok">通过</td>
+    </tr>
+    <tr>
+        <td>14</td><td class="scene">请求体 JSON 格式错误</td>
+        <td><span class="method post">POST</span><span class="path">/api/books</span></td>
+        <td class="code c400">400</td><td class="msg">请求体格式不正确</td><td class="ok">通过</td>
+    </tr>
+    </tbody>
+</table>
+</div>
+<div class="foot">
+    <span>说明：所有错误响应均由 GlobalExceptionHandler 统一返回 code / message / data 结构，前端通过 Axios 拦截器统一提示。</span>
+    <span>实验七 · 图书管理系统</span>
+</div>
+</body>
+</html>
