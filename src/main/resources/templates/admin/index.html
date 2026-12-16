@@ -14,6 +14,7 @@
             <button type="button" class="tab active" data-tab="books">图书管理</button>
             <button type="button" class="tab" data-tab="readers">读者管理</button>
             <button type="button" class="tab" data-tab="borrows">借阅记录</button>
+            <button type="button" class="tab" data-tab="dashboard">数据看板</button>
         </div>
     </section>
 
@@ -128,6 +129,57 @@
                 </table>
             </div>
             <div class="empty" id="borrow-empty" style="display:none">暂无借阅记录</div>
+        </div>
+    </section>
+
+    <!-- 数据看板 -->
+    <section class="tab-panel" id="panel-dashboard">
+        <div class="stat-grid">
+            <div class="stat-card">
+                <span class="stat-label">馆藏种类</span>
+                <strong id="stat-titles">0</strong>
+                <span class="stat-sub">馆藏册数 <em id="stat-copies">0</em></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">注册读者</span>
+                <strong id="stat-readers">0</strong>
+                <span class="stat-sub">当前可借 <em id="stat-available">0</em> 册</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">借阅中</span>
+                <strong id="stat-active">0</strong>
+                <span class="stat-sub">累计借阅 <em id="stat-total-borrows">0</em> 次</span>
+            </div>
+            <div class="stat-card danger">
+                <span class="stat-label">逾期未还</span>
+                <strong id="stat-overdue">0</strong>
+                <span class="stat-sub">请及时提醒读者归还</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="panel">
+                <div class="panel-head">
+                    <h3 class="panel-title">热门图书 Top 5</h3>
+                    <span class="tag blue">按历史借阅次数</span>
+                </div>
+                <div class="rank-list" id="popular-list"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-head">
+                    <h3 class="panel-title">读者借阅排行</h3>
+                    <span class="tag blue">累计借阅 / 借阅中</span>
+                </div>
+                <div class="rank-list" id="reader-rank-list"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h3 class="panel-title">馆藏分类分布</h3>
+                <span class="tag blue">按馆藏册数占比</span>
+            </div>
+            <div class="category-list" id="category-list"></div>
         </div>
     </section>
 </main>

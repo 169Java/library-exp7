@@ -18,6 +18,8 @@ document.querySelectorAll('.tab').forEach(function (tab) {
             loadReaders();
         } else if (tab.dataset.tab === 'borrows') {
             loadBorrows();
+        } else if (tab.dataset.tab === 'dashboard') {
+            loadDashboard();
         }
     });
 });
@@ -512,5 +514,79 @@ document.getElementById('btn-borrow-reset').addEventListener('click', function (
     document.getElementById('borrow-keyword').value = '';
     loadBorrows();
 });
+
+/* ---------- 数据看板 ---------- */
+function renderBandList(container, items, mapper) {
+    if (!items || items.length === 0) {
+        container.innerHTML = '<div class="empty">暂无统计数据</div>';
+        return;
+    }
+    const max = Math.max.apply(null, items.map(function (item) { return mapper.value(item); }).concat([1]));
+    container.innerHTML = items.map(function (item, index) {
+        const value = mapper.value(item);
+        const width = Math.max(6, Math.round(value / max * 100));
+        return '' +
+            '<div class="rank-item">' +
+            '  <span class="rank-no rank-' + (index + 1) + '">' + (index + 1) + '</span>' +
+            '  <div class="rank-main">' +
+            '    <div class="rank-title">' + mapper.title(item) + '</div>' +
+            '    <div class="rank-meta">' + mapper.meta(item) + '</div>' +
+            '    <div class="rank-bar"><span class="rank-fill" style="width:' + width + '%"></span></div>' +
+            '  </div>' +
+            '  <span class="rank-value">' + mapper.label(item) + '</span>' +
+            '</div>';
+    }).join('');
+}
+
+async function loadDashboard() {
+    try {
+        const data = await http.get('/dashboard', { params: { limit: 5 } });
+        const overview = data.overview || {};
+        document.getElementById('stat-titles').textContent = overview.bookTitles || 0;
+        document.getElementById('stat-copies').textContent = overview.totalCopies || 0;
+        document.getElementById('stat-readers').textContent = overview.readerCount || 0;
+        document.getElementById('stat-available').textContent = overview.availableCopies || 0;
+        document.getElementById('stat-active').textContent = overview.activeBorrowCount || 0;
+        document.getElementById('stat-total-borrows').textContent = overview.totalBorrowCount || 0;
+        document.getElementById('stat-overdue').textContent = overview.overdueCount || 0;
+
+        renderBandList(document.getElementById('popular-list'), data.popularBooks, {
+            title: function (book) { return esc(book.title); },
+            meta: function (book) { return esc(book.author) + ' · ' + esc(book.category || '未分类'); },
+            value: function (book) { return book.borrowCount; },
+            label: function (book) { return book.borrowCount + ' 次'; }
+        });
+
+        renderBandList(document.getElementById('reader-rank-list'), data.readerRanking, {
+            title: function (reader) { return esc(reader.name); },
+            meta: function (reader) {
+                return '@' + esc(reader.username) + ' · 当前借阅中 ' + reader.activeCount + ' 本';
+            },
+            value: function (reader) { return reader.borrowCount; },
+            label: function (reader) { return reader.borrowCount + ' 次'; }
+        });
+
+        const categories = data.categoryDistribution || [];
+        const categoryBox = document.getElementById('category-list');
+        if (categories.length === 0) {
+            categoryBox.innerHTML = '<div class="empty">暂无馆藏分类数据</div>';
+        } else {
+            categoryBox.innerHTML = categories.map(function (category) {
+                const width = Math.max(3, category.percentage || 0);
+                return '' +
+                    '<div class="category-item">' +
+                    '  <div class="category-head">' +
+                    '    <span class="category-name">' + esc(category.category) + '</span>' +
+                    '    <span class="category-value">' + category.titleCount + ' 种 / ' +
+                    category.copyCount + ' 册 · ' + Number(category.percentage).toFixed(1) + '%</span>' +
+                    '  </div>' +
+                    '  <div class="category-bar"><span class="category-fill" style="width:' + width + '%"></span></div>' +
+                    '</div>';
+            }).join('');
+        }
+    } catch (e) {
+        toast(e.message, 'error');
+    }
+}
 
 loadBooks();
