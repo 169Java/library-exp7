@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>实验七创新扩展 · 数据统计 Dashboard 设计文档</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body {
+font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+color: #1f2937;
+line-height: 1.75;
+max-width: 980px;
+margin: 0 auto;
+padding: 48px 56px 72px;
+background: #fff;
+font-size: 14px;
+}
+h1 { font-size: 26px; border-bottom: 3px solid #2563eb; padding-bottom: 12px; }
+h2 { font-size: 20px; margin-top: 32px; border-left: 4px solid #2563eb; padding-left: 10px; }
+h3 { font-size: 16px; margin-top: 22px; color: #1d4ed8; }
+blockquote { background: #f8fafc; border-left: 4px solid #93c5fd; margin: 16px 0; padding: 10px 16px; color: #475569; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13px; }
+th, td { border: 1px solid #dbe3ef; padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #eff6ff; color: #1e3a8a; }
+tr:nth-child(even) td { background: #fbfdff; }
+code { font-family: Consolas, monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 10px; overflow-x: auto; line-height: 1.55; }
+pre code { background: transparent; color: inherit; padding: 0; }
+img { max-width: 100%; border-radius: 8px; border: 1px solid #e2e8f0; }
+a { color: #2563eb; text-decoration: none; }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">实验七创新扩展 · 数据统计 Dashboard 设计文档</h1>
+</header>
+<h1 id="实验七创新扩展-数据统计-dashboard-设计文档">实验七创新扩展 ·
+数据统计 Dashboard 设计文档</h1>
+<blockquote>
+<p>项目：图书管理系统<br />
+创新方向：<strong>（2）实现数据统计 Dashboard
+接口：借阅排行榜、热门图书、馆藏分类分布</strong><br />
+技术栈：Java 17 + Spring Boot 3.3.5 + MyBatis-Plus 3.5.9 + MySQL 8 +
+Thymeleaf + Axios + JWT<br />
+文档日期：2026-12-16</p>
+</blockquote>
+<h2 id="一选题说明">一、选题说明</h2>
+<p>在原图书管理系统已完成图书检索、借阅归还、续借逾期与 JWT
+鉴权的基础上，本次选择 <strong>数据统计 Dashboard</strong>
+方向。该方向不依赖外部消息服务或额外中间件，能够完整体现后端聚合查询、接口设计、权限控制与前端可视化能力，适合作为课程创新扩展。</p>
+<p>实现目标：</p>
+<ol type="1">
+<li>为管理员提供一屏式运营看板；</li>
+<li>提供独立的 Dashboard RESTful 接口，便于 Apifox / Swagger 调试；</li>
+<li>展示借阅排行榜、热门图书、馆藏分类分布与核心运营指标；</li>
+<li>保持与现有 JWT 鉴权、统一异常处理体系一致。</li>
+</ol>
+<h2 id="二需求分析">二、需求分析</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>编号</th>
+<th>需求</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>总览指标</td>
+<td>馆藏种类、馆藏册数、可借册数、注册读者、借阅中、逾期未还、累计借阅</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>热门图书排行</td>
+<td>按历史借阅次数倒序，展示 Top N（默认 5，最大 20）</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>读者借阅排行</td>
+<td>按累计借阅次数倒序，并展示当前借阅中数量</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>馆藏分类分布</td>
+<td>按分类统计书目数、馆藏册数与占比</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>权限控制</td>
+<td>所有看板接口仅管理员 JWT 可访问</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>前端展示</td>
+<td>管理后台新增“数据看板”页签，异步加载并渲染指标卡与条形图</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三总体设计">三、总体设计</h2>
+<pre class="text"><code>浏览器（Thymeleaf + Axios）
+        │  GET /api/dashboard  (Authorization: Bearer JWT)
+        ▼
+DashboardController  ──►  AuthService.requireAdmin()
+        │
+        ▼
+DashboardService / DashboardServiceImpl
+        │  聚合四个统计结果，计算分类占比
+        ▼
+DashboardMapper（MyBatis-Plus Mapper + 聚合 SQL）
+        │
+        ▼
+MySQL：book / reader / borrow_record</code></pre>
+<p>设计原则：</p>
+<ul>
+<li>Controller 只做参数接收、管理员权限校验与结果返回；</li>
+<li>Service 负责聚合与派生指标计算；</li>
+<li>Mapper 使用聚合 SQL
+在数据库端完成分组统计，避免把全量数据加载到内存；</li>
+<li>统计只读，不新增数据库表，不影响原有借阅事务。</li>
+</ul>
+<h2 id="四数据库与统计口径">四、数据库与统计口径</h2>
+<h3 id="使用的表">4.1 使用的表</h3>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>统计用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>book</code></td>
+<td>图书种类、馆藏册数、可借册数、分类分布</td>
+</tr>
+<tr>
+<td><code>reader</code></td>
+<td>注册读者数、读者排行榜</td>
+</tr>
+<tr>
+<td><code>borrow_record</code></td>
+<td>热门图书、借阅中、逾期、累计借阅、读者排行</td>
+</tr>
+</tbody>
+</table>
+<h3 id="统计口径">4.2 统计口径</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>SQL 口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图书种类</td>
+<td><code>COUNT(*) FROM book WHERE deleted = 0</code></td>
+</tr>
+<tr>
+<td>馆藏册数</td>
+<td><code>SUM(total_copies)</code></td>
+</tr>
+<tr>
+<td>可借册数</td>
+<td><code>SUM(available_copies)</code></td>
+</tr>
+<tr>
+<td>注册读者</td>
+<td><code>COUNT(*) FROM reader WHERE deleted = 0</code></td>
+</tr>
+<tr>
+<td>借阅中</td>
+<td><code>status = &#39;BORROWED&#39;</code></td>
+</tr>
+<tr>
+<td>逾期未还</td>
+<td><code>status = &#39;BORROWED&#39; AND due_date &lt; CURDATE()</code></td>
+</tr>
+<tr>
+<td>累计借阅</td>
+<td><code>COUNT(*) FROM borrow_record</code></td>
+</tr>
+<tr>
+<td>热门图书</td>
+<td><code>borrow_record JOIN book</code>，按图书分组计数倒序</td>
+</tr>
+<tr>
+<td>读者排行</td>
+<td><code>borrow_record JOIN reader</code>，按读者分组计数倒序</td>
+</tr>
+<tr>
+<td>分类占比</td>
+<td>分类馆藏册数 ÷ 全馆馆藏册数 × 100%，保留 1 位小数</td>
+</tr>
+</tbody>
+</table>
+<h2 id="五接口设计">五、接口设计</h2>
+<p>基础路径：<code>/api/dashboard</code>，全部要求管理员 JWT。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/dashboard?limit=5</code></td>
+<td>一次返回总览、热门图书、读者排行、分类分布</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/dashboard/overview</code></td>
+<td>仅总览指标</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/dashboard/popular-books?limit=5</code></td>
+<td>热门图书 Top N</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/dashboard/reader-ranking?limit=5</code></td>
+<td>读者借阅排行 Top N</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/dashboard/category-distribution</code></td>
+<td>馆藏分类分布</td>
+</tr>
+</tbody>
+</table>
+<h3 id="聚合响应示例">5.1 聚合响应示例</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;code&quot;</span><span class="fu">:</span> <span class="dv">200</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;message&quot;</span><span class="fu">:</span> <span class="st">&quot;操作成功&quot;</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;data&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;overview&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;bookTitles&quot;</span><span class="fu">:</span> <span class="dv">10</span><span class="fu">,</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;totalCopies&quot;</span><span class="fu">:</span> <span class="dv">35</span><span class="fu">,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;availableCopies&quot;</span><span class="fu">:</span> <span class="dv">32</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;readerCount&quot;</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;activeBorrowCount&quot;</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;overdueCount&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;totalBorrowCount&quot;</span><span class="fu">:</span> <span class="dv">16</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;popularBooks&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;bookId&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Java 核心技术 卷I（第12版）&quot;</span><span class="fu">,</span> <span class="dt">&quot;author&quot;</span><span class="fu">:</span> <span class="st">&quot;Cay S. Horstmann&quot;</span><span class="fu">,</span> <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="st">&quot;计算机&quot;</span><span class="fu">,</span> <span class="dt">&quot;borrowCount&quot;</span><span class="fu">:</span> <span class="dv">4</span> <span class="fu">}</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;readerRanking&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;readerId&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;张三&quot;</span><span class="fu">,</span> <span class="dt">&quot;username&quot;</span><span class="fu">:</span> <span class="st">&quot;zhangsan&quot;</span><span class="fu">,</span> <span class="dt">&quot;borrowCount&quot;</span><span class="fu">:</span> <span class="dv">7</span><span class="fu">,</span> <span class="dt">&quot;activeCount&quot;</span><span class="fu">:</span> <span class="dv">2</span> <span class="fu">}</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;categoryDistribution&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="st">&quot;计算机&quot;</span><span class="fu">,</span> <span class="dt">&quot;titleCount&quot;</span><span class="fu">:</span> <span class="dv">6</span><span class="fu">,</span> <span class="dt">&quot;copyCount&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span> <span class="dt">&quot;percentage&quot;</span><span class="fu">:</span> <span class="fl">57.1</span> <span class="fu">}</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h3 id="参数校验与异常">5.2 参数校验与异常</h3>
+<ul>
+<li><code>limit</code> 使用 <code>@Min(1)</code>、<code>@Max(20)</code>
+校验，越界返回 400；</li>
+<li>未登录访问返回 401，读者令牌访问返回 403；</li>
+<li>统一由 <code>GlobalExceptionHandler</code> 返回
+<code>code / message / data</code> 结构。</li>
+</ul>
+<h2 id="六后端实现">六、后端实现</h2>
+<h3 id="关键类">6.1 关键类</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>controller/DashboardController.java</code></td>
+<td>看板接口、管理员鉴权、limit 校验</td>
+</tr>
+<tr>
+<td><code>service/DashboardService.java</code></td>
+<td>统计业务接口</td>
+</tr>
+<tr>
+<td><code>service/impl/DashboardServiceImpl.java</code></td>
+<td>聚合数据、计算分类占比</td>
+</tr>
+<tr>
+<td><code>mapper/DashboardMapper.java</code></td>
+<td>总览、热门、排行、分类四类聚合 SQL</td>
+</tr>
+<tr>
+<td><code>vo/DashboardVO.java</code> 等 5 个 VO</td>
+<td>面向前端的视图对象，避免直接返回实体</td>
+</tr>
+</tbody>
+</table>
+<h3 id="核心-sql">6.2 核心 SQL</h3>
+<p>热门图书：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> b.<span class="kw">id</span> <span class="kw">AS</span> bookId, b.title, b.author, b.<span class="kw">category</span>, <span class="fu">COUNT</span>(br.<span class="kw">id</span>) <span class="kw">AS</span> borrowCount</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> borrow_record br</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> book b <span class="kw">ON</span> br.book_id <span class="op">=</span> b.<span class="kw">id</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> b.deleted <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> b.<span class="kw">id</span>, b.title, b.author, b.<span class="kw">category</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> borrowCount <span class="kw">DESC</span>, b.<span class="kw">id</span> <span class="kw">ASC</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> #{<span class="kw">limit</span>}</span></code></pre></div>
+<p>读者排行：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> r.<span class="kw">id</span> <span class="kw">AS</span> readerId, r.name, r.username, <span class="fu">COUNT</span>(br.<span class="kw">id</span>) <span class="kw">AS</span> borrowCount,</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">SUM</span>(<span class="cf">CASE</span> <span class="cf">WHEN</span> br.status <span class="op">=</span> <span class="st">&#39;BORROWED&#39;</span> <span class="cf">THEN</span> <span class="dv">1</span> <span class="cf">ELSE</span> <span class="dv">0</span> <span class="cf">END</span>) <span class="kw">AS</span> activeCount</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> borrow_record br</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> reader r <span class="kw">ON</span> br.reader_id <span class="op">=</span> r.<span class="kw">id</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> r.deleted <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> r.<span class="kw">id</span>, r.name, r.username</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> borrowCount <span class="kw">DESC</span>, r.<span class="kw">id</span> <span class="kw">ASC</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> #{<span class="kw">limit</span>}</span></code></pre></div>
+<p>分类分布与占比：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COALESCE</span>(<span class="fu">NULLIF</span>(<span class="kw">category</span>, <span class="st">&#39;&#39;</span>), <span class="st">&#39;未分类&#39;</span>) <span class="kw">AS</span> <span class="kw">category</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> titleCount,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COALESCE</span>(<span class="fu">SUM</span>(total_copies), <span class="dv">0</span>) <span class="kw">AS</span> copyCount</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> book</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> deleted <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="fu">COALESCE</span>(<span class="fu">NULLIF</span>(<span class="kw">category</span>, <span class="st">&#39;&#39;</span>), <span class="st">&#39;未分类&#39;</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> copyCount <span class="kw">DESC</span>, <span class="kw">category</span> <span class="kw">ASC</span></span></code></pre></div>
+<p>Service 按馆藏册数计算百分比：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode java"><code class="sourceCode java"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">BigDecimal</span> percentage <span class="op">=</span> <span class="bu">BigDecimal</span><span class="op">.</span><span class="fu">valueOf</span><span class="op">(</span>category<span class="op">.</span><span class="fu">getCopyCount</span><span class="op">())</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span><span class="fu">multiply</span><span class="op">(</span><span class="bu">BigDecimal</span><span class="op">.</span><span class="fu">valueOf</span><span class="op">(</span><span class="dv">100</span><span class="op">))</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span><span class="fu">divide</span><span class="op">(</span><span class="bu">BigDecimal</span><span class="op">.</span><span class="fu">valueOf</span><span class="op">(</span>totalCopies<span class="op">),</span> <span class="dv">1</span><span class="op">,</span> <span class="bu">RoundingMode</span><span class="op">.</span><span class="fu">HALF_UP</span><span class="op">);</span></span></code></pre></div>
+<h2 id="七前端设计">七、前端设计</h2>
+<p>管理后台新增“数据看板”页签，页面结构：</p>
+<ol type="1">
+<li>顶部 4 张指标卡：馆藏种类、注册读者、借阅中、逾期未还；</li>
+<li>中部左右两栏：热门图书 Top 5、读者借阅排行；</li>
+<li>底部：馆藏分类分布条形图；</li>
+<li>全部数据通过一次 <code>GET /api/dashboard</code> 异步获取，使用
+Axios JWT 拦截器自动携带令牌；</li>
+<li>条形图使用原生 HTML + CSS
+宽度百分比实现，不引入额外图表库，保证离线可运行。</li>
+</ol>
+<p>前端文件：</p>
+<ul>
+<li><code>templates/admin/index.html</code>：看板结构；</li>
+<li><code>static/js/admin.js</code>：<code>loadDashboard()</code> 与
+<code>renderBandList()</code>；</li>
+<li><code>static/css/style.css</code>：指标卡、排行条、分类条样式。</li>
+</ul>
+<h2 id="八权限与安全">八、权限与安全</h2>
+<ul>
+<li>看板接口全部调用
+<code>AuthService.requireAdmin(request)</code>，复用 JWT 拦截器解析出的
+<code>LoginUser</code>；</li>
+<li>统计 SQL 只读，无写操作，不需要事务；</li>
+<li>逻辑删除图书、读者自动排除，避免统计已删除数据；</li>
+<li>所有参数有上限，防止一次查询过大。</li>
+</ul>
+<h2 id="九单元测试">九、单元测试</h2>
+<p>新增 JUnit5 + Mockito
+测试：<code>src/test/java/com/example/library7/service/BorrowServiceTest.java</code>，覆盖：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>编号</th>
+<th>测试方法</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td><code>borrowShouldCreateRecordAndDecreaseStock</code></td>
+<td>借阅成功、库存扣减、应还日期正确</td>
+</tr>
+<tr>
+<td>T2</td>
+<td><code>borrowShouldRejectWhenReachLimit</code></td>
+<td>达到借阅上限</td>
+</tr>
+<tr>
+<td>T3</td>
+<td><code>borrowShouldRejectDuplicateBorrow</code></td>
+<td>重复借阅</td>
+</tr>
+<tr>
+<td>T4</td>
+<td><code>borrowShouldRejectWhenReaderHasOverdueRecord</code></td>
+<td>存在逾期记录</td>
+</tr>
+<tr>
+<td>T5</td>
+<td><code>borrowShouldRejectOffShelfBook</code></td>
+<td>借阅已下架图书</td>
+</tr>
+<tr>
+<td>T6</td>
+<td><code>borrowShouldRejectWhenStockIsInsufficient</code></td>
+<td>库存不足</td>
+</tr>
+<tr>
+<td>T7</td>
+<td><code>returnShouldUpdateStatusAndIncreaseStock</code></td>
+<td>归还成功、库存回补</td>
+</tr>
+<tr>
+<td>T8</td>
+<td><code>returnShouldRejectRepeatedReturn</code></td>
+<td>重复归还</td>
+</tr>
+<tr>
+<td>T9</td>
+<td><code>renewShouldRejectOverdueRecord</code></td>
+<td>逾期记录续借</td>
+</tr>
+<tr>
+<td>T10</td>
+<td><code>renewShouldRejectWhenRenewCountReachedLimit</code></td>
+<td>续借次数超限</td>
+</tr>
+<tr>
+<td>T11</td>
+<td><code>renewShouldExtendDueDateAndIncreaseCount</code></td>
+<td>续借成功、期限延长</td>
+</tr>
+</tbody>
+</table>
+<p>执行结果：</p>
+<pre class="text"><code>mvn test
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS</code></pre>
+<h2 id="十运行与验证">十、运行与验证</h2>
+<ol type="1">
+<li>启动 MySQL 8，执行 <code>sql/library_exp7.sql</code>
+或依赖启动自动初始化；</li>
+<li>启动项目：</li>
+</ol>
+<div class="sourceCode" id="cb8"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> 实验七</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>mvn spring-boot<span class="op">:</span>run</span></code></pre></div>
+<ol start="3" type="1">
+<li>管理员登录 <code>admin / admin123</code>，进入“管理后台 →
+数据看板”；</li>
+<li>接口验证：</li>
+</ol>
+<pre class="http"><code>GET http://localhost:8081/api/dashboard?limit=5
+Authorization: Bearer &lt;管理员登录返回的 token&gt;</code></pre>
+<p>实际返回（当前演示数据）：</p>
+<pre class="text"><code>馆藏种类 10，馆藏册数 35，注册读者 3，借阅中 3，逾期 1，累计借阅 16
+热门图书 Top1：Java 核心技术 卷I（第12版） 4 次
+读者排行 Top1：张三 7 次
+分类占比 Top1：计算机 6 种 / 20 册，57.1%</code></pre>
+<h2 id="十一运行效果与演示材料">十一、运行效果与演示材料</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>材料</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设计文档 PDF</td>
+<td><a href="创新扩展设计文档.pdf">创新扩展设计文档.pdf</a></td>
+</tr>
+<tr>
+<td>数据看板截图</td>
+<td><a href="screenshots/29-创新扩展-数据看板.png">screenshots/29-创新扩展-数据看板.png</a></td>
+</tr>
+<tr>
+<td>功能演示视频（3 分 14 秒）</td>
+<td><a href="video/功能演示.mp4">video/功能演示.mp4</a></td>
+</tr>
+<tr>
+<td>Swagger 接口文档</td>
+<td><a href="http://localhost:8081/swagger-ui.html" class="uri">http://localhost:8081/swagger-ui.html</a></td>
+</tr>
+<tr>
+<td>原有功能截图</td>
+<td><a href="screenshots">screenshots</a></td>
+</tr>
+</tbody>
+</table>
+<p>演示视频流程：首页检索 → 读者登录/借阅 → 我的借阅与续借 →
+逾期读者限制 → 管理员图书上下架 → 逾期记录 → 数据看板 → Swagger。</p>
+<h2 id="十二局限与后续扩展">十二、局限与后续扩展</h2>
+<ol type="1">
+<li>当前统计为实时聚合查询，数据量大时可增加按日汇总表；</li>
+<li>可继续接入 Redis 缓存热门图书与分类分布，设置 5 分钟过期；</li>
+<li>可增加借阅趋势折线图、月度报表导出；</li>
+<li>可结合消息通知实现“热门图书到馆提醒”。</li>
+</ol>
+<p>以上方向不影响本次 Dashboard 的完整交付，可作为后续课程扩展。</p>
+</body>
+</html>

@@ -17,6 +17,7 @@
 | 前后端交互 | Axios + RESTful API | 统一 JSON 响应 `code / message / data` |
 | 参数校验 | Jakarta Bean Validation | `@Valid` + `@NotBlank` / `@Min` / `@Max` 等 |
 | 接口文档 | springdoc-openapi（Swagger UI） | 2.6.0，支持 Bearer Token 调试 |
+| 单元测试 | JUnit 5 + Mockito | spring-boot-starter-test，11 个核心业务测试 |
 | 构建工具 | Maven | 3.9 |
 | AI 规则 | Trae Rules | `.trae/rules/project_rules.md` |
 
@@ -35,6 +36,7 @@
 - 图书管理：多条件分页检索（书名 / 作者 / ISBN / 分类 / 上下架状态）、新增、编辑、上架、下架、逻辑删除；
 - 读者管理：分页查询、新增、修改、启用 / 禁用、逻辑删除；
 - 借阅管理：查看全部记录、按关键字检索、只看逾期记录、登记归还；
+- **数据看板（创新扩展）**：馆藏与借阅总览、热门图书 Top 5、读者借阅排行、馆藏分类分布；
 - 所有管理接口都需要管理员角色的 JWT，读者令牌访问返回 403。
 
 ### 权限控制
@@ -46,6 +48,7 @@
 | 借阅、续借、归还、我的借阅 | ✘ | ✔ | 管理员可代登记归还 |
 | 图书上下架 / 编辑 / 删除 | ✘ | ✘ | ✔ |
 | 读者管理、全部借阅、逾期列表 | ✘ | ✘ | ✔ |
+| 数据看板 Dashboard | ✘ | ✘ | ✔ |
 
 JWT 鉴权流程：登录成功签发令牌 → Axios 请求拦截器附加令牌 → `JwtAuthInterceptor` 解析并写入 `UserContext` → Service / Controller 校验角色 → 401 / 403 由全局异常处理器统一返回。
 
@@ -63,19 +66,22 @@ JWT 鉴权流程：登录成功签发令牌 → Axios 请求拦截器附加令�
 ├── docs/
 │   ├── openapi.json                     # Swagger / Apifox 接口文档
 │   ├── 异常场景自测报告.html             # 14 项异常场景测试报告
+│   ├── 创新扩展设计文档.md               # Dashboard 创新扩展完整设计文档
 │   ├── AI使用记录.md                    # 关键提示词与用途说明
-│   └── screenshots/                     # 页面、数据表、测试截图
+│   ├── video/功能演示.mp4                # 3 分 14 秒功能演示视频
+│   └── screenshots/                     # 页面、看板、数据表、测试截图
+├── src/test/java/.../BorrowServiceTest.java  # JUnit5 单元测试（11 项）
 └── src/main/
     ├── java/com/example/library7/
     │   ├── Library7Application.java
     │   ├── common/                      # Result、BizException、全局异常、JWT 用户上下文、常量
     │   ├── config/                      # Swagger、MyBatis-Plus、JWT 拦截器、数据库迁移
-    │   ├── controller/                  # Auth / Book / Reader / Borrow / Page
-    │   ├── service/                     # 认证、图书、读者、借阅业务（事务与业务规则）
-    │   ├── mapper/                      # MyBatis-Plus Mapper、库存原子更新、逾期联查
+    │   ├── controller/                  # Auth / Book / Reader / Borrow / Dashboard / Page
+    │   ├── service/                     # 认证、图书、读者、借阅接口；impl 下为看板实现
+    │   ├── mapper/                      # MyBatis-Plus Mapper、库存原子更新、逾期联查、看板统计
     │   ├── entity/                      # Admin / Reader / Book / BorrowRecord
     │   ├── dto/                         # 登录、注册、图书查询/保存、读者保存
-    │   ├── vo/                          # LoginResponse
+    │   ├── vo/                          # LoginResponse、Dashboard 系列 VO
     │   └── util/                        # JwtUtil
     └── resources/
         ├── application.yml              # 数据源、JWT 密钥与有效期、Swagger
@@ -156,6 +162,11 @@ Authorization: Bearer <登录接口返回的 token>
 | GET | `/api/borrows/my` | 我的借阅记录（含逾期天数、罚金） | 读者 |
 | GET | `/api/borrows/overdue` | 逾期未还记录 | 管理员 |
 | GET | `/api/borrows` | 全部借阅记录 | 管理员 |
+| GET | `/api/dashboard?limit=5` | 看板聚合数据（总览 + 两类排行 + 分类分布） | 管理员 |
+| GET | `/api/dashboard/overview` | 总览指标 | 管理员 |
+| GET | `/api/dashboard/popular-books?limit=5` | 热门图书排行 | 管理员 |
+| GET | `/api/dashboard/reader-ranking?limit=5` | 读者借阅排行 | 管理员 |
+| GET | `/api/dashboard/category-distribution` | 馆藏分类分布 | 管理员 |
 
 ### 统一异常处理与参数校验
 
@@ -236,6 +247,12 @@ java -jar target/library-exp7-1.0.0.jar
 | --- | --- |
 | ![test](docs/screenshots/25-异常场景-联调自测.png) | ![swagger](docs/screenshots/24-Swagger-JWT接口文档.png) |
 
+### 创新扩展：数据统计 Dashboard
+
+![dashboard](docs/screenshots/29-创新扩展-数据看板.png)
+
+功能演示视频（3 分 14 秒）：[docs/video/功能演示.mp4](docs/video/功能演示.mp4)
+
 完整测试报告：[docs/异常场景自测报告.html](docs/异常场景自测报告.html)。
 
 ## 八、异常场景联调自测
@@ -258,7 +275,31 @@ java -jar target/library-exp7-1.0.0.jar
 | 查询已删除图书 | 404 | 图书不存在 |
 | 请求体 JSON 格式错误 | 400 | 请求体格式不正确 |
 
-## 九、提交材料对照
+## 九、创新扩展：数据统计 Dashboard
+
+本次选择方向 **(2) 数据统计 Dashboard**，在管理后台新增“数据看板”页签。
+
+实现内容：
+
+- 总览指标：馆藏种类、馆藏册数、可借册数、注册读者、借阅中、逾期未还、累计借阅；
+- 热门图书 Top 5：按历史借阅次数倒序；
+- 读者借阅排行：累计借阅次数 + 当前借阅中数量；
+- 馆藏分类分布：分类书目数、馆藏册数与占比条形图；
+- 5 个管理员接口：`/api/dashboard` 聚合接口，以及 overview / popular-books / reader-ranking / category-distribution 独立接口；
+- 前端使用原生 CSS 条形图，无额外图表库依赖；
+- 新增 JUnit5 + Mockito 单元测试 11 项，覆盖借阅成功、上限、重复、逾期、下架、库存不足、归还、重复归还、续借等分支。
+
+详细设计见 [docs/创新扩展设计文档.md](docs/创新扩展设计文档.md)。
+
+| 材料 | 位置 |
+| --- | --- |
+| 设计文档 | [创新扩展设计文档.md](docs/创新扩展设计文档.md)、[PDF 版](docs/创新扩展设计文档.pdf)、[HTML 版](docs/创新扩展设计文档.html) |
+| 看板截图 | [29-创新扩展-数据看板.png](docs/screenshots/29-创新扩展-数据看板.png) |
+| 演示视频 | [功能演示.mp4](docs/video/功能演示.mp4)（3 分 14 秒） |
+| 关键代码 | [DashboardController.java](src/main/java/com/example/library7/controller/DashboardController.java)、[DashboardServiceImpl.java](src/main/java/com/example/library7/service/impl/DashboardServiceImpl.java)、[DashboardMapper.java](src/main/java/com/example/library7/mapper/DashboardMapper.java) |
+| 单元测试 | [BorrowServiceTest.java](src/test/java/com/example/library7/service/BorrowServiceTest.java) |
+
+## 十、提交材料对照
 
 | 题目 | 对应内容 |
 | --- | --- |
@@ -266,9 +307,10 @@ java -jar target/library-exp7-1.0.0.jar
 | (2) 事务管理与业务约束 | `service/BorrowService.java`（`@Transactional`、借阅上限、重复借阅、逾期校验）、`mapper/BookMapper.java`（原子扣减/回补库存）；截图 `23-读者-逾期借阅异常提示.png` |
 | (3) 续借、逾期与 JWT 鉴权 | `service/BorrowService.java`（renew / overdue）、`util/JwtUtil.java`、`config/JwtAuthInterceptor.java`、`config/WebMvcConfig.java`、`entity/BorrowRecord.java`；截图 `21`、`22`、`27`、`28` |
 | (4) 异常场景联调自测 | 上图 14 项测试报告；`docs/异常场景自测报告.html` |
-| (5) project_rules.md、AI 使用记录、README | 根目录 `project_rules.md`、`.trae/rules/project_rules.md`、`docs/AI使用记录.md`、本 README 第十节；代码仓库见第十一节 |
+| (5) project_rules.md、AI 使用记录、README | 根目录 `project_rules.md`、`.trae/rules/project_rules.md`、`docs/AI使用记录.md`、本 README 第十一节；代码仓库见第十二节 |
+| 创新扩展（数据看板） | `controller/DashboardController.java`、`service/impl/DashboardServiceImpl.java`、`mapper/DashboardMapper.java`、`templates/admin/index.html`、`static/js/admin.js`；设计文档、看板截图与演示视频见第九节 |
 
-## 十、AI 使用说明
+## 十一、AI 使用说明
 
 本项目在开发过程中使用了 Trae 的 AI 能力辅助完成，使用前已将课程 `project_rules.md` 放入 `.trae/rules/` 作为工作区规则，约束技术栈、包结构、命名、注释、异常与事务规范。
 
@@ -278,11 +320,12 @@ java -jar target/library-exp7-1.0.0.jar
 | 后端开发 | 生成统一异常处理、DTO 校验、图书多条件分页、借阅事务、续借/逾期逻辑、JWT 工具与拦截器 | 检查事务边界、角色校验与返回结构，调整借阅上限 5 本、续借 2 次、罚金 0.5 元/天等参数 |
 | 前端改造 | Axios 拦截器附加 Bearer Token、管理端多条件表单、上下架按钮、续借按钮与逾期展示 | 调整页面布局与提示文案，核对接口字段 |
 | 测试 | 生成异常场景测试脚本与测试报告页面 | 在本机 MySQL 环境逐项运行，确认状态码与提示，补充截图 |
-| 文档 | 起草 README、AI 使用记录与提交对照 | 核对截图路径、接口清单与仓库地址 |
+| 创新扩展 | 设计 Dashboard 聚合接口、统计 SQL、看板页面与 JUnit5 测试 | 确定统计口径，核对实际统计结果，调整图表样式，录制演示视频 |
+| 文档 | 起草 README、设计文档、AI 使用记录与提交对照 | 核对截图路径、接口清单、视频时长与仓库地址 |
 
 关键提示词与用途详见 [docs/AI使用记录.md](docs/AI使用记录.md)。AI 生成代码均经过人工阅读与运行验证，业务规则、测试结论与最终提交内容由本人确认。
 
-## 十一、代码仓库
+## 十二、代码仓库
 
 - GitHub：<https://github.com/169Java/library-exp7>
 
@@ -291,7 +334,7 @@ java -jar target/library-exp7-1.0.0.jar
 ```powershell
 cd "d:\trae_project\exp05\实验七"
 git add .
-git commit -m "feat: 完成异常处理、事务约束、续借逾期与 JWT 鉴权 [AI-辅助]"
+git commit -m "feat: 增加数据统计 Dashboard 与 JUnit5 单元测试 [AI-辅助]"
 git push
 ```
 
@@ -302,7 +345,7 @@ git remote add gitee https://gitee.com/你的用户名/library-exp7.git
 git push -u gitee main
 ```
 
-## 十二、说明
+## 十三、说明
 
 - 课程演示项目为便于查看数据，密码以明文存储；生产环境应使用 BCrypt 等算法加密。
 - JWT 密钥通过 `application.yml` 的 `jwt.secret` 配置，生产环境应使用环境变量 `JWT_SECRET` 注入。
